@@ -14,14 +14,14 @@ from ai_engineeringroadmap.jsonl import iter_records
 LLM_FILE = Path(__file__).resolve().parent.parent / "staticFiles" / "llm.jsonl"
 
 
-def generate_valid_lines():
+def generate_valid_lines() -> None:
     with open(LLM_FILE, "w") as f:
         for i in range(10):
             model = "model-a" if i % 2 == 0 else "model-b"
             f.write(json.dumps({"model": model, "tokens": 10}) + "\n")
 
 
-def generate_corrupt_json():
+def generate_corrupt_json() -> None:
     with open(LLM_FILE, "w") as f:
         for i in range(10):
             if i % 3 == 0:
@@ -31,7 +31,7 @@ def generate_corrupt_json():
                 f.write(json.dumps({"model": model, "tokens": 10}) + "\n")
 
 
-def test_valid_file():
+def test_valid_file() -> None:
     # Test with a valid file
     generate_valid_lines()
     records = list(iter_records(LLM_FILE))
@@ -40,7 +40,7 @@ def test_valid_file():
         assert isinstance(record, dict)  # Each record should be a dictionary
 
 
-def test_corrupt_file():
+def test_corrupt_file() -> None:
     # Test with a file containing corrupt JSON
     generate_corrupt_json()
     records = list(iter_records(LLM_FILE))
@@ -49,14 +49,14 @@ def test_corrupt_file():
         assert isinstance(record, dict)  # Each record should be a dictionary
 
 
-def make_big_file(path, n=1_000_000):
+def make_big_file(path, n=1_000_000) -> None:
     with path.open("w") as f:
         for i in range(n):
             model = "model-a" if i % 2 else "model-b"
             f.write(json.dumps({"model": model, "tokens": 10}) + "\n")
 
 
-def test_streams_1m_lines_under_50mb(tmp_path):
+def test_streams_1m_lines_under_50mb(tmp_path) -> None:
     big = tmp_path / "big.jsonl"  # tmp_path = temporary folder pytest gives you
     make_big_file(big)  # built BEFORE measuring, so it doesn't count
 
